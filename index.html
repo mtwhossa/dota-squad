@@ -133,13 +133,10 @@
   <footer>Stats from <a href="https://www.opendota.com" rel="noopener">OpenDota</a>. Players need “Expose Public Match Data” enabled in Dota 2.</footer>
 </div>
 
+<script src="squad.js"></script>
 <script>
-// ====== SQUAD: add players here (Steam64 ID, optional nickname) ======
-const SQUAD = [
-  { steamId: "76561198037061955" },
-  { steamId: "76561197960324539" },
-];
-// =====================================================================
+// Players are listed in squad.js
+const SQUAD = Array.isArray(window.SQUAD) ? window.SQUAD : [];
 
 const API = "https://api.opendota.com/api";
 const STEAM64_BASE = 76561197960265728n;
