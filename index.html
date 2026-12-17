@@ -63,6 +63,10 @@
   .avatar { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
     font-weight: 700; color: #fff; width: 34px; height: 34px; font-size: .78rem; }
   .avatar.lg { width: 54px; height: 54px; font-size: 1.1rem; }
+  .htile { position: relative; flex-shrink: 0; display: inline-block; border-radius: 9px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 2px 8px rgba(0,0,0,.4); }
+  .htile svg { display: block; }
+  .htile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
   .podium { background: linear-gradient(180deg, #23232d, var(--card)); }
   .podium svg { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
   .award { display: flex; gap: 12px; align-items: flex-start; }
@@ -131,7 +135,7 @@
 
   <main id="panel" role="tabpanel" aria-live="polite"><div class="msg">Loading stats…</div></main>
 
-  <footer>Stats from <a href="https://www.opendota.com" rel="noopener">OpenDota</a>. Players need “Expose Public Match Data” enabled in Dota 2.</footer>
+  <footer>Stats from <a href="https://www.opendota.com" rel="noopener">OpenDota</a>. Hero images © Valve Corporation. Players need “Expose Public Match Data” enabled in Dota 2.</footer>
 </div>
 
 <script>
@@ -151,6 +155,7 @@ async function loadSquad() {
 }
 
 const API = "https://api.opendota.com/api";
+const VALVE_CDN = "https://cdn.cloudflare.steamstatic.com";
 const STEAM64_BASE = 76561197960265728n;
 const MIN_WINRATE_GAMES = 10, MIN_ROLE_GAMES = 5, QUICK_LOSS_MIN = 25;
 const FETCH_WAIT_MS = 6000;      // time OpenDota gets to pull new games after a refresh request
@@ -203,13 +208,18 @@ async function askForNewGames() {
   return true;
 }
 
+// Hero list incl. portrait paths on Valve's image server (falls back to the basic list).
 async function loadHeroes() {
   if (state.heroes.size) return;
-  const raw = await getJson("/heroes");
-  for (const h of raw) state.heroes.set(h.id, {
-    id: h.id, name: h.localized_name, roles: h.roles || [],
-    attr: ["str", "agi", "int"].includes(h.primary_attr) ? h.primary_attr : "all",
-  });
+  let raw;
+  try { raw = await getJson("/heroStats"); } catch (e) { raw = await getJson("/heroes"); }
+  for (const h of raw) {
+    const img = typeof h.img === "string" && h.img.startsWith("/") ? VALVE_CDN + h.img.replace(/\?$/, "") : null;
+    state.heroes.set(h.id, {
+      id: h.id, name: h.localized_name, roles: h.roles || [], img,
+      attr: ["str", "agi", "int"].includes(h.primary_attr) ? h.primary_attr : "all",
+    });
+  }
 }
 
 const FIELDS = ["player_slot","radiant_win","hero_id","kills","deaths","assists","gold_per_min","xp_per_min","last_hits","hero_damage","tower_damage","hero_healing","start_time","duration"];
@@ -275,16 +285,19 @@ function stats(p) {
 }
 
 // ---------- art ----------
+// Hero portrait from Valve's image server, drawn over an attribute-coloured tile that shows if the image can't load.
 let gid = 0;
 function heroTile(heroId, size) {
   const h = state.heroes.get(heroId); const attr = h?.attr || "all"; const c = ATTR[attr]; const id = "h" + (gid++);
   const name = h?.name || "Unknown hero";
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" role="img" aria-label="${esc(name)}, ${c.label} hero" style="flex-shrink:0;border-radius:9px">
+  const tile = `<svg width="${size}" height="${size}" viewBox="0 0 48 48" role="img" aria-label="${esc(name)}, ${c.label} hero">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.from}"/><stop offset="1" stop-color="${c.to}"/></linearGradient></defs>
-    <rect width="48" height="48" rx="9" fill="url(#${id})"/>
+    <rect width="48" height="48" fill="url(#${id})"/>
     <path d="M0 34 L14 24 L24 31 L36 18 L48 28 L48 48 L0 48z" fill="#000" opacity=".22"/>
     <text x="24" y="29" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${esc(initials(name.replace(/-/g, " ")))}</text>
     <g transform="translate(33 33) scale(.5)"><path d="${GLYPH[attr]}" fill="${c.glyph}"/></g></svg>`;
+  const img = h?.img ? `<img src="${esc(h.img)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+  return `<span class="htile" style="width:${size}px;height:${size}px">${tile}${img}</span>`;
 }
 function attrIcon(attr) {
   return `<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="${GLYPH[attr]}" fill="${ATTR[attr].from}"/></svg>`;
@@ -363,17 +376,17 @@ function viewAwards(all) {
   return `<h2>Hall of Fame &amp; Shame</h2><ul class="grid" style="list-style:none;padding:0;margin:0">${AWARDS.map((a) => {
     const r = a.pick(all);
     const body = r ? `<p class="who"><span class="name">${esc(r.w.player.name)}</span> · <span class="val">${r.v}</span></p>
-        <div class="note">${r.hero !== undefined ? heroTile(r.hero, 32) : ""}<span>${esc(r.n)}</span></div>` : `<p class="detail">Nobody yet</p>`;
+        <div class="note">${r.hero !== undefined ? heroTile(r.hero, 40) : ""}<span>${esc(r.n)}</span></div>` : `<p class="detail">Nobody yet</p>`;
     return `<li class="card award"><span class="ic" style="background:${a.bg}" aria-hidden="true">${a.ic}</span><div class="grow"><h3>${a.t}</h3>${body}</div></li>`;
   }).join("")}</ul>`;
 }
 function viewPlayers(all) {
   return `<h2>Players</h2><div class="grid">${all.map((s) => {
-    const head = `<div style="display:flex;align-items:center;gap:12px">${avatar(s, true)}<div class="grow"><h3 class="name">${esc(s.player.name)}</h3><div class="detail">${medal(s.player.rankTier)}</div></div>${s.top[0] ? heroTile(s.top[0].heroId, 52) : ""}</div>`;
+    const head = `<div style="display:flex;align-items:center;gap:12px">${avatar(s, true)}<div class="grow"><h3 class="name">${esc(s.player.name)}</h3><div class="detail">${medal(s.player.rankTier)}</div></div>${s.top[0] ? heroTile(s.top[0].heroId, 60) : ""}</div>`;
     if (!s.games) return `<section class="card">${head}<p class="detail" style="margin-top:12px">No public matches in this period. Match data may be private in Dota 2 settings.</p></section>`;
     const form = s.form.map((w) => `<span class="${w ? "w" : "l"}" aria-hidden="true">${w ? "W" : "L"}</span>`).join("");
     const streak = s.current && s.current.len > 1 ? `<p class="detail">Current streak: ${s.current.len} ${s.current.win ? "wins" : "losses"}</p>` : "";
-    const heroes = s.top.map((h) => { const hero = state.heroes.get(h.heroId); return `<li><span class="hero">${heroTile(h.heroId, 36)}<span><span class="name">${esc(heroName(h.heroId))}</span>${hero ? `<br><span class="attr">${attrIcon(hero.attr)} ${ATTR[hero.attr].label}</span>` : ""}</span></span><span class="detail">${h.games} games · ${pct(h.wins / h.games)}</span></li>`; }).join("");
+    const heroes = s.top.map((h) => { const hero = state.heroes.get(h.heroId); return `<li><span class="hero">${heroTile(h.heroId, 40)}<span><span class="name">${esc(heroName(h.heroId))}</span>${hero ? `<br><span class="attr">${attrIcon(hero.attr)} ${ATTR[hero.attr].label}</span>` : ""}</span></span><span class="detail">${h.games} games · ${pct(h.wins / h.games)}</span></li>`; }).join("");
     return `<section class="card">${head}
       <dl class="stats"><div><dt>Record</dt><dd>${s.wins}–${s.losses}</dd></div><div><dt>Win rate</dt><dd>${pct(s.winRate)}</dd></div><div><dt>KDA</dt><dd>${s.kda.toFixed(2)}</dd></div></dl>
       <p class="label">Last ${s.form.length} games</p><div class="form" role="img" aria-label="Last ${s.form.length} games, oldest first: ${s.form.map((w) => (w ? "W" : "L")).join(" ")}">${form}</div>${streak}
