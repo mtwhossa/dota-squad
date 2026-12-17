@@ -1,0 +1,6 @@
+// Dota Squad: add players here (Steam64 ID, optional nickname)
+window.SQUAD = [
+  { steamId: "76561198037061955" },
+  { steamId: "76561197960324539" },
+  { steamId: "76561198059352794" },
+];
