@@ -1,0 +1,17 @@
+{
+  "name": "Dota Squad Leaderboard",
+  "short_name": "Dota Squad",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121216",
+  "theme_color": "#121216",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
