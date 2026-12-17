@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Dota Squad Leaderboard</title>
 <meta name="theme-color" content="#121216">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -133,10 +134,21 @@
   <footer>Stats from <a href="https://www.opendota.com" rel="noopener">OpenDota</a>. Players need “Expose Public Match Data” enabled in Dota 2.</footer>
 </div>
 
-<script src="squad.js"></script>
 <script>
-// Players are listed in squad.js
-const SQUAD = Array.isArray(window.SQUAD) ? window.SQUAD : [];
+// Load the player list fresh on every visit (skips the browser cache).
+let SQUAD = [];
+async function loadSquad() {
+  try {
+    const r = await fetch("squad.js?t=" + Date.now(), { cache: "no-store" });
+    const text = await r.text();
+    const m = text.match(/\[[\s\S]*\]/);
+    if (!m) return [];
+    const json = m[0].replace(/\/\/.*$/gm, "").replace(/(\w+)\s*:/g, '"$1":').replace(/,\s*([\]}])/g, "$1");
+    return JSON.parse(json);
+  } catch (e) {
+    return [];
+  }
+}
 
 const API = "https://api.opendota.com/api";
 const STEAM64_BASE = 76561197960265728n;
@@ -390,6 +402,8 @@ async function load(force) {
   const btn = document.getElementById("refresh"), icon = document.getElementById("refreshIcon");
   btn.disabled = true; icon.classList.add("spin"); render();
   try {
+    const fresh = await loadSquad();
+    if (fresh.length) SQUAD = fresh;
     await loadHeroes();
     const res = await Promise.allSettled(SQUAD.map((m) => loadPlayer(m, state.period, force)));
     state.players = res.filter((r) => r.status === "fulfilled").map((r) => r.value);
