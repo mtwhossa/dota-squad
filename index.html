@@ -63,6 +63,8 @@
   .avatar { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
     font-weight: 700; color: #fff; width: 34px; height: 34px; font-size: .78rem; }
   .avatar.lg { width: 54px; height: 54px; font-size: 1.1rem; }
+  .medal { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: .75rem;
+    font-weight: 700; color: #fff; white-space: nowrap; }
   .htile { position: relative; flex-shrink: 0; display: inline-block; border-radius: 9px; overflow: hidden;
     box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 2px 8px rgba(0,0,0,.4); }
   .htile svg { display: block; }
@@ -94,7 +96,7 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { color: var(--muted); font-size: .72rem; text-align: center; margin-top: 32px; }
   footer a { color: var(--muted); }
-  @media (forced-colors: active) { nav.tabs button[aria-selected="true"] { border: 2px solid Highlight; } }
+  @media (forced-colors: active) { nav.tabs button[aria-selected="true"] { border: 2px solid Highlight; } .medal { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
@@ -174,6 +176,7 @@ const GLYPH = {
   all: "M12 2l8.7 5v10L12 22l-8.7-5V7z",
 };
 const MEDALS = ["Herald","Guardian","Crusader","Archon","Legend","Ancient","Divine","Immortal"];
+const MEDAL_COLORS = ["#57534e","#3f6212","#0f766e","#1d4ed8","#7e22ce","#a16207","#b91c1c","#be185d"];
 
 const state = { tab: "rankings", period: "90", heroes: new Map(), players: [], failed: 0, loading: false, updated: null, status: "", lastFetchAsk: 0 };
 const cache = new Map();
@@ -189,7 +192,21 @@ const initials = (name) => {
   if (!parts.length) return "?";
   return (parts.length === 1 ? parts[0].slice(0, 2) : parts[0][0] + parts[1][0]).toUpperCase();
 };
-const medal = (t) => { if (!t) return "Unranked"; const m = MEDALS[Math.floor(t / 10) - 1]; const s = t % 10; return !m ? "Unranked" : (m === "Immortal" || !s ? m : m + " " + s); };
+// Official medal from rank_tier (e.g. 55 = Legend 5); Immortals also show their leaderboard place.
+const medal = (t, lb) => {
+  if (!t) return "Unranked";
+  const m = MEDALS[Math.floor(t / 10) - 1]; const s = t % 10;
+  if (!m) return "Unranked";
+  if (m === "Immortal") return lb ? "Immortal #" + lb : "Immortal";
+  return s ? m + " " + "★".repeat(Math.min(s, 5)) : m;
+};
+const medalBadge = (p) => {
+  const t = p.rankTier; const i = t ? Math.floor(t / 10) - 1 : -1;
+  const bg = MEDAL_COLORS[i] || "#3f3f46";
+  return `<span class="medal" style="background:${bg}">${esc(medal(t, p.leaderboardRank))}</span>`;
+};
+// Sort value: higher medal first; among Immortals a lower leaderboard place is better.
+const rankValue = (p) => (p.rankTier || 0) + (p.rankTier >= 80 && p.leaderboardRank ? 1 - p.leaderboardRank / 100000 : 0);
 const heroName = (id) => state.heroes.get(id)?.name ?? "Hero " + id;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -244,7 +261,7 @@ async function loadPlayer(member, period, force) {
   const p = {
     accountId, steamId: member.steamId,
     name: member.nickname || profile?.profile?.personaname || "Player " + accountId,
-    rankTier: profile?.rank_tier ?? null, matches,
+    rankTier: profile?.rank_tier ?? null, leaderboardRank: profile?.leaderboard_rank ?? null, matches,
   };
   cache.set(key, p);
   return p;
@@ -308,6 +325,7 @@ const avatar = (s, lg) => `<span class="avatar${lg ? " lg" : ""}" aria-hidden="t
 // ---------- boards ----------
 const BOARDS = [
   { t: "Most wins", ic: "🏆", rule: "Total wins", ok: (s) => s.games > 0, v: (s) => s.wins, d: (s) => s.wins + " W", x: (s) => `${s.wins}–${s.losses} · ${pct(s.winRate)}` },
+  { t: "Official rank", ic: "🏅", rule: "Current ranked medal from Dota 2 · unranked players not listed", ok: (s) => (s.player.rankTier || 0) > 0, v: (s) => rankValue(s.player), d: (s) => medalBadge(s.player), x: (s) => s.games + " games in this period", bar: (s) => (s.player.rankTier ? (Math.floor(s.player.rankTier / 10) - 1) * 5 + Math.min(s.player.rankTier % 10 || 5, 5) : 0) },
   { t: "Best win rate", ic: "🎯", rule: `Min. ${MIN_WINRATE_GAMES} games`, ok: (s) => s.games >= MIN_WINRATE_GAMES, v: (s) => s.winRate, d: (s) => pct(s.winRate), x: (s) => s.games + " games" },
   { t: "Best carry", ic: "⚔️", rule: `Win rate on Carry-tagged heroes · min. ${MIN_ROLE_GAMES} games`, ok: (s) => s.carry.games >= MIN_ROLE_GAMES, v: (s) => s.carry.winRate, d: (s) => pct(s.carry.winRate), x: (s) => `${s.carry.games} games · ${Math.round(s.carry.gpm)} GPM · ${Math.round(s.carry.lh)} LH` },
   { t: "Best support", ic: "🛡️", rule: `Win rate on Support heroes (not Carry-tagged) · min. ${MIN_ROLE_GAMES} games`, ok: (s) => s.support.games >= MIN_ROLE_GAMES, v: (s) => s.support.winRate, d: (s) => pct(s.support.winRate), x: (s) => `${s.support.games} games · ${s.support.assists.toFixed(1)} assists` },
@@ -339,10 +357,10 @@ function podium(list) {
 }
 
 function boardCard(b, all) {
-  const list = ranked(b, all); const max = Math.max(0.0001, ...list.map(b.v));
+  const list = ranked(b, all); const bv = b.bar || b.v; const max = Math.max(0.0001, ...list.map(bv));
   const items = list.length ? `<ol class="rank">${list.map((s, i) => `<li><span class="pos">${i + 1}</span>${avatar(s)}
       <div class="grow"><div class="row"><span class="name">${esc(s.player.name)}</span><span class="val">${b.d(s)}</span></div>
-      <div class="bar${i === 0 ? " lead" : ""}" aria-hidden="true"><span style="width:${Math.max(4, (b.v(s) / max) * 100)}%"></span></div>
+      <div class="bar${i === 0 ? " lead" : ""}" aria-hidden="true"><span style="width:${Math.max(4, (bv(s) / max) * 100)}%"></span></div>
       <div class="detail">${b.x(s)}</div></div></li>`).join("")}</ol>`
     : `<p class="detail">Nobody qualifies yet</p>`;
   return `<section class="card"><h3><span aria-hidden="true">${b.ic}</span>${b.t}</h3><p class="rule">${b.rule}</p>${items}</section>`;
@@ -382,7 +400,7 @@ function viewAwards(all) {
 }
 function viewPlayers(all) {
   return `<h2>Players</h2><div class="grid">${all.map((s) => {
-    const head = `<div style="display:flex;align-items:center;gap:12px">${avatar(s, true)}<div class="grow"><h3 class="name">${esc(s.player.name)}</h3><div class="detail">${medal(s.player.rankTier)}</div></div>${s.top[0] ? heroTile(s.top[0].heroId, 60) : ""}</div>`;
+    const head = `<div style="display:flex;align-items:center;gap:12px">${avatar(s, true)}<div class="grow"><h3 class="name">${esc(s.player.name)}</h3><div class="detail">${medalBadge(s.player)}</div></div>${s.top[0] ? heroTile(s.top[0].heroId, 60) : ""}</div>`;
     if (!s.games) return `<section class="card">${head}<p class="detail" style="margin-top:12px">No public matches in this period. Match data may be private in Dota 2 settings.</p></section>`;
     const form = s.form.map((w) => `<span class="${w ? "w" : "l"}" aria-hidden="true">${w ? "W" : "L"}</span>`).join("");
     const streak = s.current && s.current.len > 1 ? `<p class="detail">Current streak: ${s.current.len} ${s.current.win ? "wins" : "losses"}</p>` : "";
