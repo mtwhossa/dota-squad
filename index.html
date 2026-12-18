@@ -17,7 +17,7 @@
   :root {
     --bg: #0f0f13; --card: #18181f; --card2: #1f1f28; --border: #2c2c38;
     --fg: #f4f4f6; --muted: #a3a3b2; --primary: #e5484d; --primary2: #ff6b6b;
-    --win: #2fa36b; --loss: #d13f45; --radius: 14px;
+    --win: #2fa36b; --loss: #d13f45; --gold: #fbbf24; --radius: 14px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--fg);
@@ -38,9 +38,9 @@
   button[disabled] { opacity: .6; cursor: default; }
   .spin { display: inline-block; animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 20px 0;
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; max-width: 520px; }
-  nav.tabs button { border: 0; background: transparent; padding: 9px 4px; font-weight: 600; color: var(--muted); }
+  nav.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 20px 0;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; max-width: 640px; }
+  nav.tabs button { border: 0; background: transparent; padding: 9px 2px; font-weight: 600; color: var(--muted); font-size: .85rem; }
   nav.tabs button[aria-selected="true"] { background: linear-gradient(135deg, var(--primary), #8f1d22); color: #fff; }
   h2 { font-size: 1.05rem; margin: 22px 0 12px; }
   .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
@@ -88,15 +88,22 @@
   .hero { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .attr { color: var(--muted); font-size: .72rem; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { color: var(--muted); font-size: .78rem; font-weight: 600; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: .72rem; font-weight: 700; color: #fff; }
+  .pot { background: radial-gradient(500px 220px at 50% 0, rgba(251,191,36,.18), transparent 70%), linear-gradient(180deg, var(--card2), var(--card)); text-align: center; padding: 24px 16px; }
+  .pot .amount { font-size: 3.2rem; font-weight: 800; letter-spacing: -1px; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .pot .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+  .pot .meta dt { color: var(--muted); font-size: .72rem; } .pot .meta dd { margin: 2px 0 0; font-weight: 700; font-size: 1.05rem; }
+  .progress { height: 8px; border-radius: 99px; background: #2a2a35; margin: 16px auto 0; max-width: 420px; }
+  .progress > span { display: block; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #fbbf24, var(--primary)); }
   .msg { text-align: center; color: var(--muted); padding: 48px 16px; }
   .alert { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 12px 14px; margin-top: 16px; font-size: .9rem; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { color: var(--muted); font-size: .72rem; text-align: center; margin-top: 32px; }
   footer a { color: var(--muted); }
-  @media (forced-colors: active) { nav.tabs button[aria-selected="true"] { border: 2px solid Highlight; } .medal { border: 1px solid CanvasText; } }
+  @media (forced-colors: active) { nav.tabs button[aria-selected="true"] { border: 2px solid Highlight; } .medal, .pill { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
@@ -133,6 +140,7 @@
     <button role="tab" id="tab-awards" aria-controls="panel" aria-selected="false" data-tab="awards">Awards</button>
     <button role="tab" id="tab-players" aria-controls="panel" aria-selected="false" data-tab="players">Players</button>
     <button role="tab" id="tab-duos" aria-controls="panel" aria-selected="false" data-tab="duos">Duos</button>
+    <button role="tab" id="tab-donations" aria-controls="panel" aria-selected="false" data-tab="donations">Donations</button>
   </nav>
 
   <main id="panel" role="tabpanel" aria-live="polite"><div class="msg">Loading stats…</div></main>
@@ -162,6 +170,16 @@ const STEAM64_BASE = 76561197960265728n;
 const MIN_WINRATE_GAMES = 10, MIN_ROLE_GAMES = 5, QUICK_LOSS_MIN = 25;
 const FETCH_WAIT_MS = 6000;      // time OpenDota gets to pull new games after a refresh request
 const FETCH_COOLDOWN_MS = 60000; // ask OpenDota at most once a minute per browser
+
+// ====== DONATIONS ======
+// Every squad member in a 5-stack (5 squad members on the same team) pays this per lost game.
+const DONATION_PER_LOSS = 1;
+const DONATION_CURRENCY = "$";
+const DONATION_START = Date.UTC(2026, 11, 17, 0, 0, 0);   // 17 Dec 2026
+const DONATION_END = Date.UTC(2027, 11, 31, 23, 59, 59);  // 31 Dec 2027
+const STACK_SIZE = 5;
+// =======================
+
 const AVATAR_TONES = ["#0f766e","#4338ca","#be123c","#b45309","#047857","#6d28d9","#0369a1","#a21caf"];
 const ATTR = {
   str: { label: "Strength", from: "#b91c1c", to: "#450a0a", glyph: "#fecaca" },
@@ -178,7 +196,8 @@ const GLYPH = {
 const MEDALS = ["Herald","Guardian","Crusader","Archon","Legend","Ancient","Divine","Immortal"];
 const MEDAL_COLORS = ["#57534e","#3f6212","#0f766e","#1d4ed8","#7e22ce","#a16207","#b91c1c","#be185d"];
 
-const state = { tab: "rankings", period: "90", heroes: new Map(), players: [], failed: 0, loading: false, updated: null, status: "", lastFetchAsk: 0 };
+const state = { tab: "rankings", period: "90", heroes: new Map(), players: [], failed: 0, loading: false, updated: null, status: "", lastFetchAsk: 0,
+  don: { loading: false, games: null, failed: 0, fetched: 0 } };
 const cache = new Map();
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -186,6 +205,8 @@ const pct = (x) => Math.round(x * 100) + "%";
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const fmtDur = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 const fmtDate = (u) => new Date(u * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const fmtDateTime = (u) => new Date(u * 1000).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const money = (n) => DONATION_CURRENCY + n.toLocaleString();
 const toAccountId = (id) => { const b = BigInt(String(id).trim()); return Number(b > STEAM64_BASE ? b - STEAM64_BASE : b); };
 const initials = (name) => {
   const parts = String(name).replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/).filter(Boolean);
@@ -267,6 +288,45 @@ async function loadPlayer(member, period, force) {
   return p;
 }
 
+// ---------- donations ----------
+// Pulls every squad member's games since the donation start date and finds 5-stacks.
+async function loadDonations(force) {
+  if (state.don.loading) return;
+  if (!force && state.don.games && Date.now() - state.don.fetched < 5 * 60 * 1000) return;
+  state.don.loading = true; render();
+  const days = Math.max(1, Math.ceil((Date.now() - DONATION_START) / 86400000) + 1);
+  const res = await Promise.allSettled(SQUAD.map(async (m) => {
+    const params = new URLSearchParams({ date: String(days) });
+    ["player_slot", "radiant_win", "start_time", "hero_id"].forEach((f) => params.append("project", f));
+    const raw = await getJson("/players/" + toAccountId(m.steamId) + "/matches?" + params);
+    return { steamId: m.steamId, raw };
+  }));
+  const byMatch = new Map();
+  for (const r of res) {
+    if (r.status !== "fulfilled") continue;
+    for (const g of r.value.raw) {
+      const t = g.start_time * 1000;
+      if (t < DONATION_START || t > DONATION_END || g.radiant_win === null || g.radiant_win === undefined) continue;
+      const e = byMatch.get(g.match_id) || { matchId: g.match_id, start: g.start_time, radiantWin: g.radiant_win, radiant: [], dire: [] };
+      const pl = { steamId: r.value.steamId, heroId: g.hero_id };
+      (g.player_slot < 128 ? e.radiant : e.dire).push(pl);
+      byMatch.set(g.match_id, e);
+    }
+  }
+  const games = [];
+  for (const e of byMatch.values()) {
+    for (const side of ["radiant", "dire"]) {
+      if (e[side].length >= STACK_SIZE) {
+        const won = side === "radiant" ? e.radiantWin : !e.radiantWin;
+        games.push({ matchId: e.matchId, start: e.start, won, players: e[side] });
+      }
+    }
+  }
+  games.sort((a, b) => b.start - a.start);
+  state.don = { loading: false, games, failed: res.filter((r) => r.status === "rejected").length, fetched: Date.now() };
+  render();
+}
+
 function role(heroId) {
   const h = state.heroes.get(heroId);
   if (!h) return "other";
@@ -319,8 +379,15 @@ function heroTile(heroId, size) {
 function attrIcon(attr) {
   return `<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="${GLYPH[attr]}" fill="${ATTR[attr].from}"/></svg>`;
 }
-const idx = (s) => SQUAD.findIndex((m) => m.steamId === s.player.steamId);
+const idxOf = (steamId) => SQUAD.findIndex((m) => m.steamId === steamId);
+const idx = (s) => idxOf(s.player.steamId);
+const toneOf = (steamId) => AVATAR_TONES[Math.max(0, idxOf(steamId)) % AVATAR_TONES.length];
 const avatar = (s, lg) => `<span class="avatar${lg ? " lg" : ""}" aria-hidden="true" style="background:${AVATAR_TONES[idx(s) % AVATAR_TONES.length]}">${esc(initials(s.player.name))}</span>`;
+const nameOf = (steamId) => {
+  const loaded = state.players.find((p) => p.steamId === steamId);
+  const member = SQUAD.find((m) => m.steamId === steamId);
+  return member?.nickname || loaded?.name || "Player " + toAccountId(steamId);
+};
 
 // ---------- boards ----------
 const BOARDS = [
@@ -425,6 +492,51 @@ function viewDuos() {
   if (!duos.length) return `<div class="msg">Add a second player to see duos</div>`;
   return `<h2>Duos</h2><div class="card" style="overflow-x:auto"><table><thead><tr><th scope="col">Duo</th><th scope="col" class="num">Games together</th><th scope="col" class="num">Win rate</th></tr></thead><tbody>${duos.map((d) => `<tr><td class="name">${esc(d.a)} + ${esc(d.b)}</td><td class="num">${d.g}</td><td class="num">${d.g ? `${pct(d.w / d.g)} (${d.w}–${d.g - d.w})` : "—"}</td></tr>`).join("")}</tbody></table></div>`;
 }
+function viewDonations() {
+  const d = state.don;
+  const startTxt = new Date(DONATION_START).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const endTxt = new Date(DONATION_END).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  if (!d.games) return `<div class="msg">${d.loading ? "Counting 5-stack games…" : "Loading donations…"}</div>`;
+  const losses = d.games.filter((g) => !g.won), wins = d.games.length - losses.length;
+  const owed = new Map(SQUAD.map((m) => [m.steamId, { steamId: m.steamId, owed: 0, losses: 0, stacks: 0 }]));
+  for (const g of d.games) for (const p of g.players) {
+    const o = owed.get(p.steamId); if (!o) continue;
+    o.stacks++; if (!g.won) { o.losses++; o.owed += DONATION_PER_LOSS; }
+  }
+  const pot = [...owed.values()].reduce((t, o) => t + o.owed, 0);
+  const now = Date.now();
+  const total = DONATION_END - DONATION_START;
+  const done = Math.min(1, Math.max(0, (now - DONATION_START) / total));
+  const daysLeft = Math.max(0, Math.ceil((DONATION_END - now) / 86400000));
+  const list = [...owed.values()].sort((a, b) => b.owed - a.owed || b.stacks - a.stacks);
+  const max = Math.max(1, ...list.map((o) => o.owed));
+  const ended = now > DONATION_END;
+  const potCard = `<section class="card pot" aria-labelledby="pot-h">
+      <h2 id="pot-h" class="sr-only">Donation pot</h2>
+      <div class="detail" style="margin:0 0 6px">Donation pot · ${esc(startTxt)} – ${esc(endTxt)}</div>
+      <div class="amount">${money(pot)}</div>
+      <div class="detail">${ended ? "Challenge finished — time to donate!" : `${daysLeft} days to go`}</div>
+      <div class="progress" role="progressbar" aria-label="Challenge progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(done * 100)}"><span style="width:${Math.max(1, done * 100)}%"></span></div>
+      <dl class="meta"><div><dt>5-stack games</dt><dd>${d.games.length}</dd></div><div><dt>Lost</dt><dd>${losses.length}</dd></div><div><dt>Won</dt><dd>${wins}</dd></div></dl>
+    </section>`;
+  const owesCard = `<section class="card"><h3><span aria-hidden="true">💸</span>Who owes what</h3>
+      <p class="rule">${money(DONATION_PER_LOSS)} per player for every lost game where ${STACK_SIZE} squad members were on the same team</p>
+      <ol class="rank">${list.map((o, i) => `<li><span class="pos">${i + 1}</span><span class="avatar" aria-hidden="true" style="background:${toneOf(o.steamId)}">${esc(initials(nameOf(o.steamId)))}</span>
+        <div class="grow"><div class="row"><span class="name">${esc(nameOf(o.steamId))}</span><span class="val">${money(o.owed)}</span></div>
+        <div class="bar${i === 0 && o.owed > 0 ? " lead" : ""}" aria-hidden="true"><span style="width:${o.owed ? Math.max(4, (o.owed / max) * 100) : 0}%"></span></div>
+        <div class="detail">${o.stacks} stack games · ${o.losses} lost</div></div></li>`).join("")}</ol></section>`;
+  const gamesTable = d.games.length ? `<div class="card" style="overflow-x:auto"><table>
+      <thead><tr><th scope="col">When</th><th scope="col">Result</th><th scope="col">Stack</th><th scope="col" class="num">Added</th></tr></thead>
+      <tbody>${d.games.map((g) => `<tr><td>${esc(fmtDateTime(g.start))}</td>
+        <td><span class="pill" style="background:${g.won ? "#15803d" : "#b91c1c"}">${g.won ? "Won" : "Lost"}</span></td>
+        <td class="name" style="font-weight:500">${g.players.map((p) => esc(nameOf(p.steamId))).join(", ")}</td>
+        <td class="num">${g.won ? "—" : "+" + money(g.players.length * DONATION_PER_LOSS)}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="card"><p class="detail" style="margin:0">No 5-stack games since ${esc(startTxt)} yet.</p></div>`;
+  const warn = d.failed ? `<div class="alert">Games for ${d.failed} ${d.failed === 1 ? "player" : "players"} could not be loaded, so the pot may be too low. Try Refresh in a minute.</div>` : "";
+  return `${warn}<div class="grid" style="margin-top:8px">${potCard}${owesCard}</div>
+    <h2>5-stack games</h2>${gamesTable}
+    <p class="detail" style="margin-top:12px">A game only counts when all ${STACK_SIZE} players have public match data — games with a private player in the stack don't show up.</p>`;
+}
 
 function render() {
   const panel = document.getElementById("panel");
@@ -432,11 +544,12 @@ function render() {
   panel.setAttribute("aria-labelledby", "tab-" + state.tab);
   const sub = state.status || (SQUAD.length + " players" + (state.updated ? " · updated " + state.updated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""));
   document.getElementById("sub").textContent = sub;
-  document.getElementById("alert").innerHTML = state.failed ? `<div class="alert">Stats for ${state.failed} ${state.failed === 1 ? "player" : "players"} could not be loaded. OpenDota may be busy; try Refresh in a minute.</div>` : "";
+  document.getElementById("alert").innerHTML = state.failed && state.tab !== "donations" ? `<div class="alert">Stats for ${state.failed} ${state.failed === 1 ? "player" : "players"} could not be loaded. OpenDota may be busy; try Refresh in a minute.</div>` : "";
+  gid = 0;
+  if (state.tab === "donations") { panel.innerHTML = viewDonations(); return; }
   if (state.loading && !state.players.length) { panel.innerHTML = `<div class="msg">Loading stats…</div>`; return; }
   if (!state.players.length) { panel.innerHTML = `<div class="msg">Could not reach OpenDota. Check your connection and refresh.</div>`; return; }
   const all = state.players.map(stats);
-  gid = 0;
   panel.innerHTML = state.tab === "rankings" ? viewRankings(all) : state.tab === "awards" ? viewAwards(all) : state.tab === "players" ? viewPlayers(all) : viewDuos();
 }
 
@@ -462,15 +575,21 @@ async function load(force) {
   }
   state.status = "";
   state.loading = false; btn.disabled = false; icon.classList.remove("spin"); render();
+  if (state.tab === "donations") await loadDonations(force);
 }
 
-document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
+function selectTab(tab) {
+  state.tab = tab; render();
+  if (tab === "donations" && SQUAD.length) loadDonations(false);
+}
+document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 document.querySelector("nav.tabs").addEventListener("keydown", (e) => {
   const tabs = [...document.querySelectorAll("nav.tabs button")]; const i = tabs.findIndex((t) => t.dataset.tab === state.tab);
-  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; state.tab = n.dataset.tab; render(); n.focus(); }
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; selectTab(n.dataset.tab); n.focus(); }
 });
 document.getElementById("period").addEventListener("change", (e) => { state.period = e.target.value; load(false); });
 document.getElementById("refresh").addEventListener("click", () => load(true));
+if (location.hash === "#donations") state.tab = "donations";
 load(false);
 </script>
 </body>
