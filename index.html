@@ -231,9 +231,32 @@ const rankValue = (p) => (p.rankTier || 0) + (p.rankTier >= 80 && p.leaderboardR
 const heroName = (id) => state.heroes.get(id)?.name ?? "Hero " + id;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Polite request queue: few calls at a time, and back off when OpenDota says "too many requests".
+const MAX_PARALLEL = 4;
+let active = 0; const waiting = [];
+async function slot() {
+  if (active < MAX_PARALLEL) { active++; return; }
+  await new Promise((r) => waiting.push(r)); active++;
+}
+function release() { active--; const n = waiting.shift(); if (n) n(); }
+async function apiFetch(path, opts) {
+  await slot();
+  try {
+    for (let attempt = 0; ; attempt++) {
+      let r;
+      try { r = await fetch(API + path, opts); }
+      catch (e) { if (attempt < 2) { await sleep(1500 * (attempt + 1)); continue; } throw e; }
+      if ((r.status === 429 || r.status >= 500) && attempt < 3) {
+        if (r.status === 429) state.busy = true;
+        await sleep(3000 * (attempt + 1)); continue;
+      }
+      return r;
+    }
+  } finally { release(); }
+}
 async function getJson(path) {
-  const r = await fetch(API + path);
-  if (!r.ok) throw new Error("OpenDota " + r.status);
+  const r = await apiFetch(path);
+  if (!r.ok) { if (r.status === 429) state.busy = true; throw new Error("OpenDota " + r.status); }
   return r.json();
 }
 
@@ -242,7 +265,7 @@ async function askForNewGames() {
   if (Date.now() - state.lastFetchAsk < FETCH_COOLDOWN_MS) return false;
   state.lastFetchAsk = Date.now();
   await Promise.allSettled(SQUAD.map((m) =>
-    fetch(API + "/players/" + toAccountId(m.steamId) + "/refresh", { method: "POST" })));
+    apiFetch("/players/" + toAccountId(m.steamId) + "/refresh", { method: "POST" })));
   return true;
 }
 
@@ -250,7 +273,9 @@ async function askForNewGames() {
 async function loadHeroes() {
   if (state.heroes.size) return;
   let raw;
-  try { raw = await getJson("/heroStats"); } catch (e) { raw = await getJson("/heroes"); }
+  try { raw = await getJson("/heroStats"); } catch (e) {
+    try { raw = await getJson("/heroes"); } catch (e2) { return; } // stats still load; hero names fill in next time
+  }
   for (const h of raw) {
     const img = typeof h.img === "string" && h.img.startsWith("/") ? VALVE_CDN + h.img.replace(/\?$/, "") : null;
     state.heroes.set(h.id, {
@@ -262,6 +287,7 @@ async function loadHeroes() {
 
 const FIELDS = ["player_slot","radiant_win","hero_id","kills","deaths","assists","gold_per_min","xp_per_min","last_hits","hero_damage","tower_damage","hero_healing","start_time","duration"];
 
+const profiles = new Map();
 async function loadPlayer(member, period, force) {
   const key = member.steamId + "|" + period;
   if (!force && cache.has(key)) return cache.get(key);
@@ -270,7 +296,7 @@ async function loadPlayer(member, period, force) {
   if (period !== "all") params.set("date", period);
   FIELDS.forEach((f) => params.append("project", f));
   const [profile, raw] = await Promise.all([
-    getJson("/players/" + accountId),
+    (!force && profiles.has(accountId)) ? profiles.get(accountId) : getJson("/players/" + accountId).then((x) => { profiles.set(accountId, x); return x; }),
     getJson("/players/" + accountId + "/matches?" + params),
   ]);
   const matches = raw.filter((m) => m.radiant_win !== null && m.radiant_win !== undefined).map((m) => ({
@@ -548,13 +574,13 @@ function render() {
   gid = 0;
   if (state.tab === "donations") { panel.innerHTML = viewDonations(); return; }
   if (state.loading && !state.players.length) { panel.innerHTML = `<div class="msg">Loading stats…</div>`; return; }
-  if (!state.players.length) { panel.innerHTML = `<div class="msg">Could not reach OpenDota. Check your connection and refresh.</div>`; return; }
+  if (!state.players.length) { panel.innerHTML = `<div class="msg">${state.busy ? "OpenDota is busy right now (too many requests in the last minute). Wait a minute, then tap Refresh." : "Could not reach OpenDota. Check your connection and refresh."}</div>`; return; }
   const all = state.players.map(stats);
   panel.innerHTML = state.tab === "rankings" ? viewRankings(all) : state.tab === "awards" ? viewAwards(all) : state.tab === "players" ? viewPlayers(all) : viewDuos();
 }
 
 async function load(force) {
-  state.loading = true;
+  state.loading = true; state.busy = false;
   const btn = document.getElementById("refresh"), icon = document.getElementById("refreshIcon");
   btn.disabled = true; icon.classList.add("spin"); render();
   try {
@@ -567,11 +593,17 @@ async function load(force) {
     state.status = "Loading stats…"; render();
     await loadHeroes();
     const res = await Promise.allSettled(SQUAD.map((m) => loadPlayer(m, state.period, force)));
-    state.players = res.filter((r) => r.status === "fulfilled").map((r) => r.value);
+    const ok = res.filter((r) => r.status === "fulfilled").map((r) => r.value);
+    if (ok.length) {
+      // Keep the last good stats for anyone whose call failed this time.
+      const got = new Set(ok.map((p) => p.steamId));
+      const kept = state.players.filter((p) => !got.has(p.steamId) && SQUAD.some((m) => m.steamId === p.steamId));
+      state.players = ok.concat(kept);
+      state.updated = new Date();
+    }
     state.failed = res.filter((r) => r.status === "rejected").length;
-    state.updated = new Date();
   } catch (e) {
-    state.players = []; state.failed = SQUAD.length;
+    state.failed = SQUAD.length;
   }
   state.status = "";
   state.loading = false; btn.disabled = false; icon.classList.remove("spin"); render();
