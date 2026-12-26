@@ -5,6 +5,18 @@
 window.INHOUSE = {
   matches: [],
   manual: [
+    { date: "2026-12-26", order: 3, radiantWin: false, score: [27, 44], players: [
+      { steamId: "76561197972249658", radiant: true, hero: 42, k: 5, d: 5, a: 13, nw: 21276 }, // rub1kon · Wraith King
+      { steamId: "76561198059352794", radiant: true, hero: 26, k: 5, d: 11, a: 13, nw: 7194 }, // SirDuncan · Lion
+      { steamId: "76561198057142131", radiant: true, hero: 150, k: 7, d: 10, a: 12, nw: 7420 }, // bryng.benni · Bex & Bogg
+      { steamId: "76561197987707362", radiant: true, hero: 4, k: 7, d: 8, a: 11, nw: 16800 }, // aleX300 · Bloodseeker
+      { steamId: "76561197960276285", radiant: true, hero: 2, k: 3, d: 10, a: 10, nw: 11781 }, // sonny · Axe
+      { steamId: "76561198037061955", radiant: false, hero: 32, k: 7, d: 8, a: 20, nw: 17567 }, // hossa · Riki
+      { steamId: "76561198009073632", radiant: false, hero: 57, k: 8, d: 6, a: 20, nw: 19663 }, // ShizzleMaNizzle · Omniknight
+      { steamId: "76561198086357851", radiant: false, hero: 20, k: 6, d: 4, a: 17, nw: 10859 }, // gille · Vengeful Spirit
+      { steamId: "76561198056782992", radiant: false, hero: 30, k: 10, d: 4, a: 27, nw: 12785 }, // FaBro · Witch Doctor
+      { steamId: "76561198046928219", radiant: false, hero: 15, k: 13, d: 5, a: 23, nw: 23576 }, // Riemenmann · Razor
+    ] },
     { id: "9171198228", date: "2026-12-26", order: 1, radiantWin: false, score: [24, 51], players: [
       { steamId: "76561198037061955", radiant: true, hero: 54, k: 2, d: 7, a: 14, nw: 20793 }, // hossa · Lifestealer
       { steamId: "76561198046928219", radiant: true, hero: 56, k: 9, d: 8, a: 7, nw: 25078 }, // Riemenmann · Clinkz
