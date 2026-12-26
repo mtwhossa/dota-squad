@@ -5,7 +5,7 @@
 window.INHOUSE = {
   matches: [],
   manual: [
-    { date: "2026-12-26", order: 3, radiantWin: false, score: [27, 44], players: [
+    { id: "9171393999", date: "2026-12-26", order: 3, radiantWin: false, score: [27, 44], players: [
       { steamId: "76561197972249658", radiant: true, hero: 42, k: 5, d: 5, a: 13, nw: 21276 }, // rub1kon · Wraith King
       { steamId: "76561198059352794", radiant: true, hero: 26, k: 5, d: 11, a: 13, nw: 7194 }, // SirDuncan · Lion
       { steamId: "76561198057142131", radiant: true, hero: 150, k: 7, d: 10, a: 12, nw: 7420 }, // bryng.benni · Bex & Bogg
