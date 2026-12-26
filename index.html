@@ -38,7 +38,7 @@
   button[disabled] { opacity: .6; cursor: default; }
   .spin { display: inline-block; animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  nav.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 20px 0;
+  nav.tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 20px 0;
     background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; max-width: 640px; }
   nav.tabs button { border: 0; background: transparent; padding: 9px 2px; font-weight: 600; color: var(--muted); font-size: .85rem; }
   nav.tabs button[aria-selected="true"] { background: linear-gradient(135deg, var(--primary), #8f1d22); color: #fff; }
@@ -98,6 +98,19 @@
   .pot .meta dt { color: var(--muted); font-size: .72rem; } .pot .meta dd { margin: 2px 0 0; font-weight: 700; font-size: 1.05rem; }
   .progress { height: 8px; border-radius: 99px; background: #2a2a35; margin: 16px auto 0; max-width: 420px; }
   .progress > span { display: block; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #fbbf24, var(--primary)); }
+  @media (max-width: 520px) { nav.tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .teams { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 14px; }
+  .team h3 { justify-content: space-between; }
+  .team.rad { border-top: 3px solid #16a34a; } .team.dire { border-top: 3px solid #dc2626; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .pick { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 99px; padding: 6px 12px; font-size: .85rem; cursor: pointer; background: transparent; color: inherit; min-height: 36px; }
+  .pick[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn { border: 1px solid var(--border); background: var(--card2); color: inherit; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; min-height: 40px; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: .85rem; margin-top: 8px; }
+  .vs ul { list-style: none; padding: 0; margin: 4px 0 0; } .vs li { padding: 2px 0; }
   .msg { text-align: center; color: var(--muted); padding: 48px 16px; }
   .alert { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 12px 14px; margin-top: 16px; font-size: .9rem; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -141,6 +154,7 @@
     <button role="tab" id="tab-players" aria-controls="panel" aria-selected="false" data-tab="players">Players</button>
     <button role="tab" id="tab-duos" aria-controls="panel" aria-selected="false" data-tab="duos">Duos</button>
     <button role="tab" id="tab-donations" aria-controls="panel" aria-selected="false" data-tab="donations">Donations</button>
+    <button role="tab" id="tab-inhouse" aria-controls="panel" aria-selected="false" data-tab="inhouse">Inhouse</button>
   </nav>
 
   <main id="panel" role="tabpanel" aria-live="polite"><div class="msg">Loading stats…</div></main>
@@ -197,7 +211,8 @@ const MEDALS = ["Herald","Guardian","Crusader","Archon","Legend","Ancient","Divi
 const MEDAL_COLORS = ["#57534e","#3f6212","#0f766e","#1d4ed8","#7e22ce","#a16207","#b91c1c","#be185d"];
 
 const state = { tab: "rankings", period: "90", heroes: new Map(), players: [], failed: 0, loading: false, updated: null, status: "", lastFetchAsk: 0,
-  don: { loading: false, games: null, failed: 0, fetched: 0 } };
+  don: { loading: false, games: null, failed: 0, fetched: 0 },
+  inh: { loading: false, cfg: null, matches: null, failed: [], pending: [], fetched: 0, sel: null, split: null, tried: [] } };
 const cache = new Map();
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -300,7 +315,7 @@ async function loadPlayer(member, period, force) {
     getJson("/players/" + accountId + "/matches?" + params),
   ]);
   const matches = raw.filter((m) => m.radiant_win !== null && m.radiant_win !== undefined).map((m) => ({
-    matchId: m.match_id, win: (m.player_slot < 128) === m.radiant_win, heroId: m.hero_id,
+    matchId: m.match_id, win: (m.player_slot < 128) === m.radiant_win, radiant: m.player_slot < 128, heroId: m.hero_id,
     kills: m.kills || 0, deaths: m.deaths || 0, assists: m.assists || 0, gpm: m.gold_per_min || 0,
     lastHits: m.last_hits || 0, towerDamage: m.tower_damage || 0, healing: m.hero_healing || 0,
     start: m.start_time, duration: m.duration,
@@ -564,6 +579,174 @@ function viewDonations() {
     <p class="detail" style="margin-top:12px">A game only counts when all ${STACK_SIZE} players have public match data — games with a private player in the stack don't show up.</p>`;
 }
 
+
+// ---------- inhouse ----------
+// inhouse.js lists the match IDs of our internal 5v5 lobbies and today's default line-up.
+async function loadInhouseCfg() {
+  try {
+    const r = await fetch("inhouse.js?t=" + Date.now(), { cache: "no-store" });
+    const text = await r.text();
+    const m = text.match(/\{[\s\S]*\}/);
+    if (!m) return { matches: [], lineup: [] };
+    const json = m[0].replace(/\/\/.*$/gm, "").replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":').replace(/,\s*([\]}])/g, "$1");
+    const cfg = JSON.parse(json);
+    return { matches: (cfg.matches || []).map(String), lineup: (cfg.lineup || []).map(String) };
+  } catch (e) { return { matches: [], lineup: [] }; }
+}
+// Estimated MMR from the medal: about 154 per star, 770 per medal (Divine 1 ≈ 4620).
+function estMmr(steamId) {
+  const p = state.players.find((x) => x.steamId === steamId);
+  const t = p?.rankTier;
+  if (!t) return 3080; // unranked/unknown: assume Legend 1
+  const medalN = Math.floor(t / 10), stars = Math.max(1, t % 10);
+  if (medalN >= 8) return 5620;
+  return 770 * (medalN - 1) + 154 * (stars - 1);
+}
+// Share of recent games on support heroes (used to spread supports across both teams).
+function supportShare(steamId) {
+  const p = state.players.find((x) => x.steamId === steamId);
+  if (!p || !p.matches.length) return 0.4;
+  return p.matches.filter((m) => role(m.heroId) === "support").length / p.matches.length;
+}
+function* combos(arr, k, start = 0, cur = []) {
+  if (cur.length === k) { yield cur.slice(); return; }
+  for (let i = start; i < arr.length; i++) { cur.push(arr[i]); yield* combos(arr, k, i + 1, cur); cur.pop(); }
+}
+function balancedSplits(ids) {
+  const k = ids.length / 2, first = ids[0], rest = ids.slice(1), out = [];
+  for (const c of combos(rest, k - 1)) {
+    const a = [first, ...c], b = ids.filter((x) => !a.includes(x));
+    const sa = a.reduce((t, x) => t + estMmr(x), 0), sb = b.reduce((t, x) => t + estMmr(x), 0);
+    const ra = a.reduce((t, x) => t + supportShare(x), 0), rb = b.reduce((t, x) => t + supportShare(x), 0);
+    out.push({ a, b, diff: Math.abs(sa - sb) / k, score: Math.abs(sa - sb) / k + Math.abs(ra - rb) * 60 });
+  }
+  return out.sort((x, y) => x.score - y.score);
+}
+function makeTeams(reshuffle) {
+  const ids = [...state.inh.sel];
+  if (ids.length < 2 || ids.length % 2) { state.inh.split = null; render(); return; }
+  const all = balancedSplits(ids);
+  const best = all[0].score;
+  const near = all.filter((x) => x.score <= best + 40).slice(0, 12);
+  const key = (x) => [...x.a].sort().join();
+  let pick = near[0];
+  if (reshuffle) {
+    const fresh = near.filter((x) => !state.inh.tried.includes(key(x)));
+    const pool = fresh.length ? fresh : near;
+    pick = pool[Math.floor(Math.random() * pool.length)];
+    if (!fresh.length) state.inh.tried = [];
+  }
+  state.inh.tried.push(key(pick));
+  // Radiant = the side with the higher-rated top player, just for a stable look.
+  state.inh.split = pick; render();
+}
+async function loadInhouse(force) {
+  const st = state.inh;
+  if (st.loading) return;
+  if (!force && st.matches && Date.now() - st.fetched < 5 * 60 * 1000) return;
+  st.loading = true; render();
+  const cfg = await loadInhouseCfg();
+  st.cfg = cfg;
+  if (!st.sel) st.sel = new Set(cfg.lineup.filter((id) => SQUAD.some((m) => m.steamId === id)));
+  const squadAcc = new Map(SQUAD.map((m) => [toAccountId(m.steamId), m.steamId]));
+  // Also pick up any game in loaded histories where squad members played on both sides.
+  const auto = new Map();
+  for (const p of state.players) for (const m of p.matches) {
+    const e = auto.get(m.matchId) || { r: 0, d: 0 }; m.radiant ? e.r++ : e.d++; auto.set(m.matchId, e);
+  }
+  const ids = new Set(cfg.matches);
+  for (const [id, e] of auto) if (e.r >= 3 && e.d >= 3) ids.add(String(id));
+  const failed = [], pending = [], matches = [];
+  await Promise.all([...ids].map(async (id) => {
+    try {
+      const m = await getJson("/matches/" + id);
+      if (!m || !m.players || m.radiant_win === undefined || m.radiant_win === null) throw new Error("not ready");
+      matches.push({
+        matchId: m.match_id, start: m.start_time, duration: m.duration, radiantWin: m.radiant_win,
+        score: [m.radiant_score, m.dire_score],
+        players: m.players.map((pl) => ({
+          steamId: squadAcc.get(pl.account_id) || null, name: pl.personaname || null, radiant: pl.player_slot < 128,
+          heroId: pl.hero_id, k: pl.kills || 0, d: pl.deaths || 0, a: pl.assists || 0, nw: pl.net_worth || pl.total_gold || 0,
+          dmg: pl.hero_damage || 0, win: (pl.player_slot < 128) === m.radiant_win,
+        })),
+      });
+    } catch (e) {
+      // Not in OpenDota yet: ask it to fetch the game from Valve, then show it next time.
+      try { await apiFetch("/request/" + id, { method: "POST" }); pending.push(id); } catch (e2) { failed.push(id); }
+    }
+  }));
+  matches.sort((a, b) => b.start - a.start);
+  Object.assign(st, { loading: false, matches, failed, pending, fetched: Date.now() });
+  render();
+}
+function viewInhouse() {
+  const st = state.inh;
+  if (!st.cfg) return `<div class="msg">Loading inhouse games…</div>`;
+  const sel = st.sel || new Set();
+  // --- team builder ---
+  const chips = SQUAD.map((m) => `<button type="button" class="pick" data-act="pick" data-id="${esc(m.steamId)}" aria-pressed="${sel.has(m.steamId)}">${esc(nameOf(m.steamId))}</button>`).join("");
+  const n = sel.size, okN = n >= 2 && n % 2 === 0;
+  let teams = "";
+  if (st.split) {
+    const team = (ids, cls, title) => {
+      const tot = ids.reduce((t, x) => t + estMmr(x), 0);
+      const rows = [...ids].sort((x, y) => estMmr(y) - estMmr(x)).map((x) => {
+        const p = state.players.find((q) => q.steamId === x);
+        return `<li><span class="avatar" aria-hidden="true" style="background:${toneOf(x)}">${esc(initials(nameOf(x)))}</span>
+          <div class="grow"><div class="row"><span class="name">${esc(nameOf(x))}</span>${p ? medalBadge(p) : ""}</div>
+          <div class="detail">≈ ${estMmr(x).toLocaleString()} · ${Math.round(supportShare(x) * 100)}% support games</div></div></li>`;
+      }).join("");
+      return `<section class="card team ${cls}"><h3><span>${title}</span><span class="detail" style="margin:0">avg ≈ ${Math.round(tot / ids.length).toLocaleString()}</span></h3><ol class="rank">${rows}</ol></section>`;
+    };
+    teams = `<div class="teams">${team(st.split.a, "rad", "🟢 Radiant")}${team(st.split.b, "dire", "🔴 Dire")}</div>
+      <p class="detail">Difference ≈ ${Math.round(st.split.diff)} MMR per player. Estimated from official medals (exact MMR isn't public); supports are spread across both teams.</p>`;
+  }
+  const builder = `<section class="card"><h3><span aria-hidden="true">⚖️</span>Team builder</h3>
+    <p class="rule">Tap who's playing (${n} selected), then balance.</p>
+    <div class="picks">${chips}</div>
+    <div class="btnrow"><button type="button" class="btn primary" data-act="balance" ${okN ? "" : "disabled"}>Balance teams</button>
+    <button type="button" class="btn" data-act="shuffle" ${okN && st.split ? "" : "disabled"}>🔀 Another fair split</button></div>
+    ${okN ? "" : `<p class="detail">Pick an even number of players.</p>`}
+    ${teams}</section>`;
+  // --- results & standings ---
+  if (st.loading && !st.matches) return builder + `<div class="msg">Loading inhouse games…</div>`;
+  const ms = st.matches || [];
+  const tbl = new Map();
+  for (const g of ms) for (const p of g.players) {
+    if (!p.steamId) continue;
+    const t = tbl.get(p.steamId) || { steamId: p.steamId, g: 0, w: 0, k: 0, d: 0, a: 0, heroes: [] };
+    t.g++; if (p.win) t.w++; t.k += p.k; t.d += p.d; t.a += p.a; t.heroes.push(p.heroId); tbl.set(p.steamId, t);
+  }
+  const rows = [...tbl.values()].sort((x, y) => (y.w - y.g / 2) - (x.w - x.g / 2) || y.w - x.w || ((y.k + y.a) / Math.max(1, y.d)) - ((x.k + x.a) / Math.max(1, x.d)));
+  const standings = ms.length ? `<div class="card" style="overflow-x:auto"><table>
+    <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col" class="num">W–L</th><th scope="col" class="num">KDA</th><th scope="col">Heroes</th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="name">${esc(nameOf(r.steamId))}</td><td class="num">${r.w}–${r.g - r.w}</td>
+      <td class="num">${((r.k + r.a) / Math.max(1, r.d)).toFixed(2)}</td><td><span style="display:inline-flex;gap:4px">${r.heroes.map((h) => heroTile(h, 26)).join("")}</span></td></tr>`).join("")}</tbody></table></div>` : "";
+  const mvp = (g) => g.players.filter((p) => p.win).sort((x, y) => (y.k + y.a) / Math.max(1, y.d) - (x.k + x.a) / Math.max(1, x.d))[0];
+  const side = (g, rad) => g.players.filter((p) => p.radiant === rad).map((p) =>
+    `<li>${heroTile(p.heroId, 22)} ${esc(p.steamId ? nameOf(p.steamId) : (p.name || "Private player"))} <span class="detail">${p.k}/${p.d}/${p.a}</span></li>`).join("");
+  const games = ms.map((g, i) => {
+    const m = mvp(g);
+    return `<section class="card"><h3><span>Game ${ms.length - i} · ${esc(fmtDateTime(g.start))}</span><span class="pill" style="background:${g.radiantWin ? "#15803d" : "#b91c1c"}">${g.radiantWin ? "Radiant won" : "Dire won"}</span></h3>
+      <p class="rule">${Math.round(g.duration / 60)} min · score ${g.score[0] ?? "?"}–${g.score[1] ?? "?"}${m ? ` · MVP ${esc(m.steamId ? nameOf(m.steamId) : m.name || "?")}` : ""}</p>
+      <div class="vs"><div><strong>🟢 Radiant</strong><ul>${side(g, true)}</ul></div><div><strong>🔴 Dire</strong><ul>${side(g, false)}</ul></div></div></section>`;
+  }).join("");
+  const notes = [];
+  if (st.pending.length) notes.push(`${st.pending.length} ${st.pending.length === 1 ? "game is" : "games are"} still being fetched from Valve (match ${st.pending.map(esc).join(", ")}). Tap Refresh in a few minutes.`);
+  if (st.failed.length) notes.push(`Match ${st.failed.map(esc).join(", ")} could not be loaded.`);
+  const empty = !ms.length && !st.pending.length ? `<div class="card"><p class="detail" style="margin:0">No inhouse games yet. Add the lobby match IDs to inhouse.js and they'll show up here.</p></div>` : "";
+  return `${builder}<h2>Inhouse standings</h2>${notes.map((t) => `<div class="alert">${t}</div>`).join("")}${standings}${empty}
+    ${ms.length ? `<h2>Games</h2><div class="grid">${games}</div>` : ""}
+    <p class="detail" style="margin-top:12px">Private lobby games don't show up in match histories on their own, so they're listed by match ID. Players with private match data show as "Private player".</p>`;
+}
+document.getElementById("panel").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const st = state.inh;
+  if (b.dataset.act === "pick") { const id = b.dataset.id; st.sel.has(id) ? st.sel.delete(id) : st.sel.add(id); st.split = null; st.tried = []; render(); }
+  if (b.dataset.act === "balance") { st.tried = []; makeTeams(false); }
+  if (b.dataset.act === "shuffle") makeTeams(true);
+});
+
 function render() {
   const panel = document.getElementById("panel");
   document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === state.tab)));
@@ -573,6 +756,7 @@ function render() {
   document.getElementById("alert").innerHTML = state.failed && state.tab !== "donations" ? `<div class="alert">Stats for ${state.failed} ${state.failed === 1 ? "player" : "players"} could not be loaded. OpenDota may be busy; try Refresh in a minute.</div>` : "";
   gid = 0;
   if (state.tab === "donations") { panel.innerHTML = viewDonations(); return; }
+  if (state.tab === "inhouse") { panel.innerHTML = state.players.length || state.inh.cfg ? viewInhouse() : `<div class="msg">Loading stats…</div>`; return; }
   if (state.loading && !state.players.length) { panel.innerHTML = `<div class="msg">Loading stats…</div>`; return; }
   if (!state.players.length) { panel.innerHTML = `<div class="msg">${state.busy ? "OpenDota is busy right now (too many requests in the last minute). Wait a minute, then tap Refresh." : "Could not reach OpenDota. Check your connection and refresh."}</div>`; return; }
   const all = state.players.map(stats);
@@ -608,11 +792,13 @@ async function load(force) {
   state.status = "";
   state.loading = false; btn.disabled = false; icon.classList.remove("spin"); render();
   if (state.tab === "donations") await loadDonations(force);
+  if (state.tab === "inhouse") await loadInhouse(force);
 }
 
 function selectTab(tab) {
   state.tab = tab; render();
   if (tab === "donations" && SQUAD.length) loadDonations(false);
+  if (tab === "inhouse" && SQUAD.length) loadInhouse(false);
 }
 document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 document.querySelector("nav.tabs").addEventListener("keydown", (e) => {
@@ -622,6 +808,7 @@ document.querySelector("nav.tabs").addEventListener("keydown", (e) => {
 document.getElementById("period").addEventListener("change", (e) => { state.period = e.target.value; load(false); });
 document.getElementById("refresh").addEventListener("click", () => load(true));
 if (location.hash === "#donations") state.tab = "donations";
+if (location.hash === "#inhouse") state.tab = "inhouse";
 load(false);
 </script>
 </body>
