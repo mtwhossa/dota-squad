@@ -3,7 +3,10 @@
 // manual: games typed in from the end-of-game scoreboard (for lobbies Valve doesn't share).
 //   hero = OpenDota hero id, radiant = true/false, steamId for squad members, name for guests.
 window.INHOUSE = {
-  matches: [],
+  matches: [
+    "9171198228", // 26 Dec
+    "9171317637", // 26 Dec
+  ],
   manual: [
     { id: "9168679899", date: "2026-12-25", order: 1, radiantWin: false, score: [29, 47], players: [
       { steamId: "76561198037061955", radiant: true, hero: 126, k: 17, d: 7, a: 3, nw: 18832 }, // hossa · Void Spirit
