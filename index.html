@@ -590,8 +590,8 @@ async function loadInhouseCfg() {
     if (!m) return { matches: [], lineup: [] };
     const json = m[0].replace(/\/\/.*$/gm, "").replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":').replace(/,\s*([\]}])/g, "$1");
     const cfg = JSON.parse(json);
-    return { matches: (cfg.matches || []).map(String), lineup: (cfg.lineup || []).map(String) };
-  } catch (e) { return { matches: [], lineup: [] }; }
+    return { matches: (cfg.matches || []).map(String), lineup: (cfg.lineup || []).map(String), manual: cfg.manual || [] };
+  } catch (e) { return { matches: [], lineup: [], manual: [] }; }
 }
 // Estimated MMR from the medal: about 154 per star, 770 per medal (Divine 1 ≈ 4620).
 function estMmr(steamId) {
@@ -656,7 +656,16 @@ async function loadInhouse(force) {
   }
   const ids = new Set(cfg.matches);
   for (const [id, e] of auto) if (e.r >= 3 && e.d >= 3) ids.add(String(id));
-  const failed = [], pending = [], matches = [];
+  // Games typed in from the end-of-game scoreboard (lobbies Valve doesn't share).
+  const matches = cfg.manual.map((g) => {
+    const start = Math.floor(Date.parse(g.date + "T12:00:00Z") / 1000) + (g.order || 0);
+    return { matchId: g.id || "manual-" + g.date + "-" + g.order, manual: true, label: g.date, start, duration: g.minutes ? g.minutes * 60 : null,
+      radiantWin: !!g.radiantWin, score: g.score || [null, null],
+      players: (g.players || []).map((p) => ({ steamId: p.steamId || null, name: p.name || null, radiant: !!p.radiant, heroId: p.hero,
+        k: p.k || 0, d: p.d || 0, a: p.a || 0, nw: p.nw || 0, dmg: 0, win: !!p.radiant === !!g.radiantWin })) };
+  });
+  for (const g of cfg.manual) if (g.id) ids.delete(String(g.id));
+  const failed = [], pending = [];
   await Promise.all([...ids].map(async (id) => {
     try {
       const m = await getJson("/matches/" + id);
@@ -727,8 +736,8 @@ function viewInhouse() {
     `<li>${heroTile(p.heroId, 22)} ${esc(p.steamId ? nameOf(p.steamId) : (p.name || "Private player"))} <span class="detail">${p.k}/${p.d}/${p.a}</span></li>`).join("");
   const games = ms.map((g, i) => {
     const m = mvp(g);
-    return `<section class="card"><h3><span>Game ${ms.length - i} · ${esc(fmtDateTime(g.start))}</span><span class="pill" style="background:${g.radiantWin ? "#15803d" : "#b91c1c"}">${g.radiantWin ? "Radiant won" : "Dire won"}</span></h3>
-      <p class="rule">${Math.round(g.duration / 60)} min · score ${g.score[0] ?? "?"}–${g.score[1] ?? "?"}${m ? ` · MVP ${esc(m.steamId ? nameOf(m.steamId) : m.name || "?")}` : ""}</p>
+    return `<section class="card"><h3><span>Game ${ms.length - i} · ${esc(g.manual ? new Date(g.start * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" }) : fmtDateTime(g.start))}</span><span class="pill" style="background:${g.radiantWin ? "#15803d" : "#b91c1c"}">${g.radiantWin ? "Radiant won" : "Dire won"}</span></h3>
+      <p class="rule">${g.duration ? Math.round(g.duration / 60) + " min · " : ""}score ${g.score[0] ?? "?"}–${g.score[1] ?? "?"}${m ? ` · MVP ${esc(m.steamId ? nameOf(m.steamId) : m.name || "?")}` : ""}</p>
       <div class="vs"><div><strong>🟢 Radiant</strong><ul>${side(g, true)}</ul></div><div><strong>🔴 Dire</strong><ul>${side(g, false)}</ul></div></div></section>`;
   }).join("");
   const notes = [];
