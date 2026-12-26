@@ -1,7 +1,9 @@
 // Dota Squad inhouse games: add the match ID of every internal 5v5 lobby here.
 window.INHOUSE = {
   matches: [
-    // "1234567890",
+    "9168679899", // 25 Dec game 1
+    "9168793590", // 25 Dec game 2
+    "9168892500", // 25 Dec game 3
   ],
   // Default players pre-selected in the team builder
   lineup: [
