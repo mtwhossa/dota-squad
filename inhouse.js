@@ -3,11 +3,32 @@
 // manual: games typed in from the end-of-game scoreboard (for lobbies Valve doesn't share).
 //   hero = OpenDota hero id, radiant = true/false, steamId for squad members, name for guests.
 window.INHOUSE = {
-  matches: [
-    "9171198228", // 26 Dec
-    "9171317637", // 26 Dec
-  ],
+  matches: [],
   manual: [
+    { id: "9171198228", date: "2026-12-26", order: 1, radiantWin: false, score: [24, 51], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 54, k: 2, d: 7, a: 14, nw: 20793 }, // hossa · Lifestealer
+      { steamId: "76561198046928219", radiant: true, hero: 56, k: 9, d: 8, a: 7, nw: 25078 }, // Riemenmann · Clinkz
+      { steamId: "76561198009073632", radiant: true, hero: 57, k: 6, d: 9, a: 10, nw: 17328 }, // ShizzleMaNizzle · Omniknight
+      { steamId: "76561198056782992", radiant: true, hero: 30, k: 4, d: 14, a: 11, nw: 8286 }, // FaBro · Witch Doctor
+      { steamId: "76561198086357851", radiant: true, hero: 86, k: 3, d: 13, a: 13, nw: 9729 }, // gille · Rubick
+      { steamId: "76561197987707362", radiant: false, hero: 32, k: 17, d: 8, a: 22, nw: 23083 }, // aleX300 · Riki
+      { steamId: "76561197960276285", radiant: false, hero: 2, k: 14, d: 4, a: 20, nw: 22206 }, // sonny · Axe
+      { steamId: "76561198057142131", radiant: false, hero: 123, k: 3, d: 1, a: 35, nw: 16065 }, // bryng.benni · Hoodwink
+      { steamId: "76561198059352794", radiant: false, hero: 26, k: 5, d: 6, a: 30, nw: 13220 }, // SirDuncan · Lion
+      { steamId: "76561197972249658", radiant: false, hero: 18, k: 12, d: 5, a: 11, nw: 35645 }, // rub1kon · Sven
+    ] },
+    { id: "9171317637", date: "2026-12-26", order: 2, radiantWin: true, score: [30, 16], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 32, k: 6, d: 1, a: 9, nw: 13765 }, // hossa · Riki
+      { steamId: "76561198086357851", radiant: true, hero: 20, k: 4, d: 5, a: 21, nw: 8063 }, // gille · Vengeful Spirit
+      { steamId: "76561198009073632", radiant: true, hero: 57, k: 8, d: 2, a: 16, nw: 13228 }, // ShizzleMaNizzle · Omniknight
+      { steamId: "76561198046928219", radiant: true, hero: 77, k: 10, d: 2, a: 15, nw: 14812 }, // Riemenmann · Lycan
+      { steamId: "76561198056782992", radiant: true, hero: 30, k: 2, d: 6, a: 19, nw: 7088 }, // FaBro · Witch Doctor
+      { steamId: "76561197987707362", radiant: false, hero: 16, k: 8, d: 6, a: 4, nw: 9926 }, // aleX300 · Sand King
+      { steamId: "76561198057142131", radiant: false, hero: 72, k: 1, d: 7, a: 2, nw: 5064 }, // bryng.benni · Gyrocopter
+      { steamId: "76561197972249658", radiant: false, hero: 63, k: 0, d: 5, a: 10, nw: 8912 }, // rub1kon · Weaver
+      { steamId: "76561197960276285", radiant: false, hero: 104, k: 3, d: 6, a: 4, nw: 8580 }, // sonny · Legion Commander
+      { steamId: "76561198059352794", radiant: false, hero: 84, k: 3, d: 6, a: 8, nw: 5306 }, // SirDuncan · Ogre Magi
+    ] },
     { id: "9168679899", date: "2026-12-25", order: 1, radiantWin: false, score: [29, 47], players: [
       { steamId: "76561198037061955", radiant: true, hero: 126, k: 17, d: 7, a: 3, nw: 18832 }, // hossa · Void Spirit
       { steamId: "76561198086357851", radiant: true, hero: 86, k: 1, d: 7, a: 17, nw: 6919 }, // gille · Rubick
