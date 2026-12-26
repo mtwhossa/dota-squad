@@ -1,9 +1,46 @@
-// Dota Squad inhouse games: add the match ID of every internal 5v5 lobby here.
+// Dota Squad inhouse games.
+// matches: lobby match IDs that OpenDota can load by itself.
+// manual: games typed in from the end-of-game scoreboard (for lobbies Valve doesn't share).
+//   hero = OpenDota hero id, radiant = true/false, steamId for squad members, name for guests.
 window.INHOUSE = {
-  matches: [
-    "9168679899", // 25 Dec game 1
-    "9168793590", // 25 Dec game 2
-    "9168892500", // 25 Dec game 3
+  matches: [],
+  manual: [
+    { id: "9168679899", date: "2026-12-25", order: 1, radiantWin: false, score: [29, 47], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 126, k: 17, d: 7, a: 3, nw: 18832 }, // hossa · Void Spirit
+      { steamId: "76561198086357851", radiant: true, hero: 86, k: 1, d: 7, a: 17, nw: 6919 }, // gille · Rubick
+      { steamId: "76561198003010698", radiant: true, hero: 9, k: 0, d: 13, a: 13, nw: 7931 }, // MirGriff · Mirana
+      { steamId: "76561197972249658", radiant: true, hero: 70, k: 8, d: 9, a: 9, nw: 18824 }, // rub1kon · Ursa
+      { steamId: "76561198009073632", radiant: true, hero: 104, k: 2, d: 11, a: 17, nw: 15290 }, // ShizzleMaNizzle · Legion Commander
+      { steamId: "76561197987707362", radiant: false, hero: 74, k: 11, d: 4, a: 29, nw: 24678 }, // aleX300 · Invoker
+      { steamId: "76561198056782992", radiant: false, hero: 31, k: 6, d: 12, a: 32, nw: 12528 }, // FaBro · Lich
+      { name: "detto", radiant: false, hero: 96, k: 10, d: 3, a: 28, nw: 22528 }, // detto · Centaur Warrunner
+      { steamId: "76561198050839975", radiant: false, hero: 37, k: 5, d: 5, a: 37, nw: 17854 }, // Mesut Özil 10 · Warlock
+      { steamId: "76561198057142131", radiant: false, hero: 93, k: 14, d: 5, a: 16, nw: 22843 }, // bryng.benni · Slark
+    ] },
+    { id: "9168793590", date: "2026-12-25", order: 2, radiantWin: true, score: [50, 46], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 32, k: 24, d: 7, a: 15, nw: 31541 }, // hossa · Riki
+      { steamId: "76561198009073632", radiant: true, hero: 57, k: 14, d: 7, a: 24, nw: 35175 }, // ShizzleMaNizzle · Omniknight
+      { steamId: "76561197972249658", radiant: true, hero: 94, k: 7, d: 5, a: 14, nw: 41010 }, // rub1kon · Medusa
+      { steamId: "76561198086357851", radiant: true, hero: 26, k: 4, d: 12, a: 17, nw: 15928 }, // gille · Lion
+      { steamId: "76561198003010698", radiant: true, hero: 20, k: 1, d: 15, a: 22, nw: 13121 }, // MirGriff · Vengeful Spirit
+      { steamId: "76561197987707362", radiant: false, hero: 35, k: 20, d: 10, a: 20, nw: 34298 }, // aleX300 · Sniper
+      { steamId: "76561198050839975", radiant: false, hero: 87, k: 1, d: 14, a: 31, nw: 11646 }, // Mesut Özil 10 · Disruptor
+      { name: "detto", radiant: false, hero: 2, k: 9, d: 8, a: 26, nw: 23883 }, // detto · Axe
+      { steamId: "76561198056782992", radiant: false, hero: 30, k: 8, d: 11, a: 24, nw: 12772 }, // FaBro · Witch Doctor
+      { steamId: "76561198057142131", radiant: false, hero: 1, k: 8, d: 7, a: 17, nw: 31913 }, // bryng.benni · Anti-Mage
+    ] },
+    { id: "9168892500", date: "2026-12-25", order: 3, radiantWin: true, score: [54, 29], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 39, k: 12, d: 5, a: 30, nw: 29777 }, // hossa · Queen of Pain
+      { steamId: "76561198003010698", radiant: true, hero: 20, k: 4, d: 7, a: 19, nw: 14831 }, // MirGriff · Vengeful Spirit
+      { steamId: "76561198009073632", radiant: true, hero: 57, k: 17, d: 6, a: 19, nw: 25049 }, // ShizzleMaNizzle · Omniknight
+      { steamId: "76561198086357851", radiant: true, hero: 26, k: 4, d: 8, a: 30, nw: 11769 }, // gille · Lion
+      { steamId: "76561197972249658", radiant: true, hero: 63, k: 16, d: 3, a: 25, nw: 33671 }, // rub1kon · Weaver
+      { steamId: "76561197987707362", radiant: false, hero: 23, k: 9, d: 12, a: 12, nw: 22230 }, // aleX300 · Kunkka
+      { name: "detto", radiant: false, hero: 96, k: 1, d: 13, a: 24, nw: 18520 }, // detto · Centaur Warrunner
+      { steamId: "76561198056782992", radiant: false, hero: 5, k: 4, d: 10, a: 19, nw: 12296 }, // FaBro · Crystal Maiden
+      { steamId: "76561198050839975", radiant: false, hero: 37, k: 5, d: 11, a: 21, nw: 13530 }, // Mesut Özil 10 · Warlock
+      { steamId: "76561198057142131", radiant: false, hero: 93, k: 8, d: 8, a: 14, nw: 26220 }, // bryng.benni · Slark
+    ] },
   ],
   // Default players pre-selected in the team builder
   lineup: [
