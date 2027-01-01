@@ -5,6 +5,18 @@
 window.INHOUSE = {
   matches: [],
   manual: [
+    { id: "9185858444", date: "2027-01-01", order: 1, radiantWin: true, score: [28, 9], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 14, k: 9, d: 3, a: 13, nw: 9668 }, // hossa · Pudge
+      { steamId: "76561198046928219", radiant: true, hero: 63, k: 1, d: 2, a: 5, nw: 8423 }, // Riemenmann · Weaver
+      { steamId: "76561198009073632", radiant: true, hero: 50, k: 6, d: 1, a: 16, nw: 7011 }, // ShizzleMaNizzle · Dazzle
+      { steamId: "76561197960276285", radiant: true, hero: 15, k: 9, d: 1, a: 5, nw: 10348 }, // sonny · Razor
+      { steamId: "76561198050765262", radiant: true, hero: 37, k: 3, d: 2, a: 9, nw: 4596 }, // GORILLA · Warlock
+      { steamId: "76561197987707362", radiant: false, hero: 69, k: 3, d: 4, a: 2, nw: 7400 }, // aleX300 · Doom
+      { steamId: "76561198086357851", radiant: false, hero: 53, k: 2, d: 4, a: 4, nw: 3996 }, // gille · Nature's Prophet
+      { steamId: "76561197972249658", radiant: false, hero: 16, k: 2, d: 3, a: 0, nw: 7586 }, // rub1kon · Sand King
+      { steamId: "76561198056782992", radiant: false, hero: 30, k: 1, d: 10, a: 3, nw: 3542 }, // FaBro · Witch Doctor
+      { steamId: "76561198057142131", radiant: false, hero: 8, k: 1, d: 7, a: 4, nw: 7544 }, // bryng.benni · Juggernaut
+    ] },
     { id: "9171393999", date: "2026-12-26", order: 3, radiantWin: false, score: [27, 44], players: [
       { steamId: "76561197972249658", radiant: true, hero: 42, k: 5, d: 5, a: 13, nw: 21276 }, // rub1kon · Wraith King
       { steamId: "76561198059352794", radiant: true, hero: 26, k: 5, d: 11, a: 13, nw: 7194 }, // SirDuncan · Lion
