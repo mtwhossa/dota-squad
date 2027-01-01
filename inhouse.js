@@ -5,6 +5,18 @@
 window.INHOUSE = {
   matches: [],
   manual: [
+    { date: "2027-01-01", order: 2, radiantWin: true, score: [47, 24], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 32, k: 23, d: 5, a: 14, nw: 26033 }, // hossa · Riki
+      { steamId: "76561198009073632", radiant: true, hero: 67, k: 10, d: 5, a: 16, nw: 25430 }, // ShizzleMaNizzle · Spectre
+      { steamId: "76561197960276285", radiant: true, hero: 2, k: 4, d: 4, a: 22, nw: 18925 }, // sonny · Axe
+      { steamId: "76561198056782992", radiant: true, hero: 31, k: 8, d: 7, a: 22, nw: 11062 }, // FaBro · Lich
+      { steamId: "76561198057142131", radiant: true, hero: 123, k: 2, d: 3, a: 31, nw: 14000 }, // bryng.benni · Hoodwink
+      { steamId: "76561198046928219", radiant: false, hero: 56, k: 11, d: 7, a: 6, nw: 21910 }, // Riemenmann · Clinkz
+      { steamId: "76561197987707362", radiant: false, hero: 114, k: 4, d: 8, a: 11, nw: 18586 }, // aleX300 · Monkey King
+      { steamId: "76561198050765262", radiant: false, hero: 57, k: 4, d: 12, a: 12, nw: 12078 }, // GORILLA · Omniknight
+      { steamId: "76561198059352794", radiant: false, hero: 20, k: 0, d: 13, a: 15, nw: 9118 }, // SirDuncan · Vengeful Spirit
+      { steamId: "76561198086357851", radiant: false, hero: 86, k: 3, d: 8, a: 16, nw: 8842 }, // gille · Rubick
+    ] },
     { id: "9185858444", date: "2027-01-01", order: 1, radiantWin: true, score: [28, 9], players: [
       { steamId: "76561198037061955", radiant: true, hero: 14, k: 9, d: 3, a: 13, nw: 9668 }, // hossa · Pudge
       { steamId: "76561198046928219", radiant: true, hero: 63, k: 1, d: 2, a: 5, nw: 8423 }, // Riemenmann · Weaver
