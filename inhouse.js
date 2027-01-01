@@ -5,6 +5,18 @@
 window.INHOUSE = {
   matches: [],
   manual: [
+    { id: "9186128098", date: "2027-01-01", order: 4, radiantWin: false, score: [32, 42], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 76, k: 7, d: 8, a: 9, nw: 19748 }, // hossa · Outworld Destroyer
+      { steamId: "76561198046928219", radiant: true, hero: 28, k: 7, d: 9, a: 7, nw: 16546 }, // Riemenmann · Slardar
+      { steamId: "76561198056782992", radiant: true, hero: 5, k: 1, d: 12, a: 16, nw: 6513 }, // FaBro · Crystal Maiden
+      { steamId: "76561198086357851", radiant: true, hero: 27, k: 2, d: 8, a: 21, nw: 8160 }, // gille · Shadow Shaman
+      { steamId: "76561198057142131", radiant: true, hero: 63, k: 14, d: 5, a: 7, nw: 23236 }, // bryng.benni · Weaver
+      { steamId: "76561197960276285", radiant: false, hero: 54, k: 8, d: 2, a: 18, nw: 26130 }, // sonny · Lifestealer
+      { steamId: "76561197987707362", radiant: false, hero: 74, k: 10, d: 9, a: 18, nw: 19678 }, // aleX300 · Invoker
+      { steamId: "76561197960324539", radiant: false, hero: 29, k: 5, d: 6, a: 21, nw: 18420 }, // sw1ft · Tidehunter
+      { steamId: "76561198059352794", radiant: false, hero: 68, k: 5, d: 8, a: 23, nw: 13849 }, // SirDuncan · Ancient Apparition
+      { steamId: "76561198009073632", radiant: false, hero: 32, k: 14, d: 7, a: 20, nw: 25390 }, // ShizzleMaNizzle · Riki
+    ] },
     { id: "9186031545", date: "2027-01-01", order: 3, radiantWin: true, score: [42, 17], players: [
       { steamId: "76561198037061955", radiant: true, hero: 4, k: 17, d: 4, a: 14, nw: 22024 }, // hossa · Bloodseeker
       { steamId: "76561197960276285", radiant: true, hero: 42, k: 3, d: 2, a: 34, nw: 21544 }, // sonny · Wraith King
