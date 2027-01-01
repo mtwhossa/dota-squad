@@ -5,6 +5,18 @@
 window.INHOUSE = {
   matches: [],
   manual: [
+    { id: "9186233589", date: "2027-01-01", order: 5, radiantWin: false, score: [37, 38], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 67, k: 9, d: 7, a: 22, nw: 23043 }, // hossa · Spectre
+      { steamId: "76561198046928219", radiant: true, hero: 15, k: 11, d: 4, a: 15, nw: 23752 }, // Riemenmann · Razor
+      { steamId: "76561198086357851", radiant: true, hero: 26, k: 6, d: 7, a: 21, nw: 9604 }, // gille · Lion
+      { steamId: "76561198056782992", radiant: true, hero: 5, k: 2, d: 12, a: 20, nw: 8202 }, // FaBro · Crystal Maiden
+      { steamId: "76561198057142131", radiant: true, hero: 104, k: 9, d: 8, a: 18, nw: 19304 }, // bryng.benni · Legion Commander
+      { steamId: "76561198009073632", radiant: false, hero: 32, k: 16, d: 6, a: 11, nw: 32576 }, // ShizzleMaNizzle · Riki
+      { steamId: "76561197987707362", radiant: false, hero: 74, k: 6, d: 6, a: 25, nw: 20529 }, // aleX300 · Invoker
+      { steamId: "76561197960276285", radiant: false, hero: 54, k: 5, d: 7, a: 17, nw: 21475 }, // sonny · Lifestealer
+      { steamId: "76561198059352794", radiant: false, hero: 30, k: 5, d: 10, a: 25, nw: 13429 }, // SirDuncan · Witch Doctor
+      { steamId: "76561197960324539", radiant: false, hero: 135, k: 6, d: 8, a: 17, nw: 22372 }, // sw1ft · Dawnbreaker
+    ] },
     { id: "9186128098", date: "2027-01-01", order: 4, radiantWin: false, score: [32, 42], players: [
       { steamId: "76561198037061955", radiant: true, hero: 76, k: 7, d: 8, a: 9, nw: 19748 }, // hossa · Outworld Destroyer
       { steamId: "76561198046928219", radiant: true, hero: 28, k: 7, d: 9, a: 7, nw: 16546 }, // Riemenmann · Slardar
