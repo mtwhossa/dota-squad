@@ -5,6 +5,18 @@
 window.INHOUSE = {
   matches: [],
   manual: [
+    { id: "9186031545", date: "2027-01-01", order: 3, radiantWin: true, score: [42, 17], players: [
+      { steamId: "76561198037061955", radiant: true, hero: 4, k: 17, d: 4, a: 14, nw: 22024 }, // hossa · Bloodseeker
+      { steamId: "76561197960276285", radiant: true, hero: 42, k: 3, d: 2, a: 34, nw: 21544 }, // sonny · Wraith King
+      { steamId: "76561198009073632", radiant: true, hero: 102, k: 7, d: 5, a: 20, nw: 19628 }, // ShizzleMaNizzle · Abaddon
+      { steamId: "76561198056782992", radiant: true, hero: 30, k: 8, d: 4, a: 26, nw: 12383 }, // FaBro · Witch Doctor
+      { steamId: "76561198057142131", radiant: true, hero: 123, k: 7, d: 2, a: 24, nw: 13704 }, // bryng.benni · Hoodwink
+      { steamId: "76561197987707362", radiant: false, hero: 19, k: 6, d: 6, a: 8, nw: 15757 }, // aleX300 · Tiny
+      { steamId: "76561198046928219", radiant: false, hero: 15, k: 3, d: 9, a: 5, nw: 12812 }, // Riemenmann · Razor
+      { steamId: "76561198059352794", radiant: false, hero: 40, k: 3, d: 7, a: 10, nw: 9541 }, // SirDuncan · Venomancer
+      { steamId: "76561198050765262", radiant: false, hero: 137, k: 1, d: 13, a: 10, nw: 8186 }, // GORILLA · Primal Beast
+      { steamId: "76561198086357851", radiant: false, hero: 86, k: 4, d: 7, a: 9, nw: 6392 }, // gille · Rubick
+    ] },
     { id: "9185923790", date: "2027-01-01", order: 2, radiantWin: true, score: [47, 24], players: [
       { steamId: "76561198037061955", radiant: true, hero: 32, k: 23, d: 5, a: 14, nw: 26033 }, // hossa · Riki
       { steamId: "76561198009073632", radiant: true, hero: 67, k: 10, d: 5, a: 16, nw: 25430 }, // ShizzleMaNizzle · Spectre
